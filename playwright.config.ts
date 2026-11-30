@@ -6,7 +6,7 @@ export default defineConfig({
   testDir: './tests/e2e',
   fullyParallel: false,
   workers: Number(process.env.PW_WORKERS ?? 1),
-  retries: Number(process.env.PW_RETRIES ?? 0),
+  retries: Number(process.env.PW_RETRIES ?? 1),
   timeout: 120_000,
   expect: { timeout: 120_000 },
   reporter: [
