@@ -2,7 +2,7 @@ import type { LoginPage } from '../pages/login/login.page';
 import type { AppUser } from '../users/user.types';
 
 export class AuthManager {
-  constructor(private readonly loginPage: LoginPage) {}
+  constructor(private readonly loginPage: LoginPage) { }
 
   async login(user: AppUser): Promise<void> {
     await this.loginPage.navigateToLogin();
