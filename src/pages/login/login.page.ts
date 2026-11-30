@@ -16,7 +16,4 @@ export class LoginPage {
   async verifySuccessfulLogin(): Promise<void> {
     await this.page.waitForURL((url) => !/\/login\/?$/.test(url.pathname));
   }
-  async verifyLoginError(): Promise<void> {
-    await expect(this.page.getByRole('alert')).toBeVisible();
-  }
 }

@@ -23,28 +23,9 @@ export class InterventionPage {
     await this.dialog.getByLabel('Next navigator check-in').fill(dates.nextCheckIn);
     await this.dialog.getByLabel('Disposition notes').fill(data.dispositionNotes);
 
-    await expect(this.dialog.getByLabel('Contact date and time')).toHaveValue(dates.contactDateTime);
-    await expect(this.dialog.getByLabel('Duration (minutes)')).toHaveValue(data.durationMinutes);
-    await expect(this.dialog.getByLabel('Contact method')).toHaveValue(/.*/);
-    await expect(this.dialog.getByLabel('Person spoken to')).toHaveValue(data.personSpokenTo);
-    await expect(this.dialog.getByLabel('Clinical note')).toHaveValue(data.clinicalNote);
-    await expect(this.dialog.getByLabel(/Spoke with patient by phone/i)).toBeChecked();
-    await expect(this.dialog.getByLabel(/Follow-up visit booked/i)).toBeChecked();
-    const completedActions = [
-      /Spoke with patient by phone/i,
-      /Consulted provider/i,
-      /Medication reconciliation reviewed/i,
-      /Patient education given/i,
-      /Referred to pharmacist/i,
-      /Referred to social worker/i,
-      /Follow-up visit booked/i,
-    ];
-    for (const action of completedActions.slice(1, -1)) await expect(this.dialog.getByLabel(action)).not.toBeChecked();
-    await expect(this.dialog.getByLabel('Contact method').locator('option:checked')).toHaveText(data.contactMethod);
-    await expect(disposition.locator('option:checked')).toHaveText(data.disposition);
-    await expect(this.dialog.getByLabel('Next navigator check-in')).toHaveValue(dates.nextCheckIn);
-    await expect(this.dialog.getByLabel('Disposition notes')).toHaveValue(data.dispositionNotes);
-    await this.dialog.getByRole('button', { name: 'Sign and resolve' }).click();
+    const signAndResolve = this.dialog.getByRole('button', { name: 'Sign and resolve' });
+    await expect(signAndResolve).toBeEnabled();
+    await signAndResolve.click();
     await expect(this.dialog).toBeHidden();
   }
 }

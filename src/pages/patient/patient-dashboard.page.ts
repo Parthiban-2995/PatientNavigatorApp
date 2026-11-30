@@ -46,10 +46,6 @@ export class PatientDashboardPage {
     const matchingMessages = this.patientBubble.filter({ hasText: createExactTextMatcher(message) });
     await expect(matchingMessages.last()).toHaveText(message);
   }
-  async verifyPersistedPatientMessage(message: string): Promise<void> {
-    const matchingMessages = this.patientBubble.filter({ hasText: message });
-    await expect(matchingMessages.last()).toHaveText(message);
-  }
   async verifyPersistedCareTeamMessage(message: string): Promise<void> {
     const matchingMessages = this.careTeamBubble.filter({ hasText: message });
     await expect(matchingMessages.last()).toHaveText(message);
@@ -70,14 +66,12 @@ export class PatientDashboardPage {
 
   async logout(): Promise<void> {
     const profile = this.page.locator('.sidebar-user');
-    await expect(profile).toBeVisible();
     await profile.click();
 
     const logoutControl = this.page.getByRole('button', { name: /log\s*out|logout|sign\s*out/i })
       .or(this.page.getByRole('link', { name: /log\s*out|logout|sign\s*out/i }))
       .or(this.page.getByRole('menuitem', { name: /log\s*out|logout|sign\s*out/i }))
       .or(this.page.getByText(/^(log\s*out|logout|sign\s*out)$/i));
-    await expect(logoutControl.first()).toBeVisible();
     await logoutControl.first().click();
     await expect(this.page.locator('#email')).toBeVisible();
   }

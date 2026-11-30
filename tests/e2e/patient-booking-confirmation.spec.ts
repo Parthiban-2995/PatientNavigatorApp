@@ -3,8 +3,6 @@ import { createAppointmentScenario } from '../../src/test-data/appointment.data'
 import { careNurseUser, patientUser } from '../../src/users/user.config';
 
 test('Patient books an appointment and care nurse confirms it', async ({ createAuthenticatedSession }) => {
-  test.slow();
-  test.skip(!patientUser.password || !careNurseUser.password, 'Set PATIENT_PASSWORD and CARE_NURSE_PASSWORD in .env to run appointment confirmation flow.');
 
   const scenario = createAppointmentScenario();
   const patientSession = await createAuthenticatedSession(patientUser);

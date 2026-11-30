@@ -1,5 +1,6 @@
 import { expect, type Locator, type Page } from '@playwright/test';
 import type { AppUser } from '../../users/user.types';
+import { formatLocalDate } from '../../utilities/date-time.util';
 
 export class AppointmentsPage {
   private readonly upcomingSection: Locator;
@@ -20,7 +21,7 @@ export class AppointmentsPage {
     await this.page.getByRole('button', { name: 'Book appointment', exact: true }).click();
     const dialog = this.page.getByRole('dialog', { name: 'Book an appointment' });
     await expect(dialog).toBeVisible();
-    const appointmentDate = this.getCurrentDate();
+    const appointmentDate = formatLocalDate(new Date());
     await dialog.getByRole('combobox', { name: 'Appointment type', exact: true }).selectOption('ROUTINE');
     await dialog.locator('input[name="appointment_date"]').fill(appointmentDate);
     await dialog.getByRole('combobox', { name: 'Duration', exact: true }).selectOption({ label: '30 minutes' });
@@ -55,11 +56,7 @@ export class AppointmentsPage {
   }
 
   async openNewRequests(): Promise<void> {
-    const newRequests = this.page.getByRole('tab', { name: /new request/i })
-      .or(this.page.getByRole('button', { name: /new request/i }))
-      .or(this.page.getByRole('link', { name: /new request/i }));
-    await expect(newRequests.first()).toBeVisible();
-    await newRequests.first().click();
+    await this.navigationControl(/new request/i).click();
   }
 
   async confirmAppointment(patientName: string, reason: string): Promise<void> {
@@ -69,12 +66,9 @@ export class AppointmentsPage {
   }
 
   async openUpcomingEvents(): Promise<void> {
-    const upcomingEvents = this.page.getByRole('tab', { name: /my upcoming|upcoming event/i })
-      .or(this.page.getByRole('button', { name: /my upcoming|upcoming event/i }))
-      .or(this.page.getByRole('link', { name: /my upcoming|upcoming event/i }));
-    if (await upcomingEvents.first().count()) {
-      await expect(upcomingEvents.first()).toBeVisible();
-      await upcomingEvents.first().click();
+    const upcomingEvents = this.navigationControl(/my upcoming|upcoming event/i);
+    if (await upcomingEvents.count()) {
+      await upcomingEvents.click();
     }
     await expect(this.page.locator('#appointment-panel-upcoming')
       .or(this.page.getByRole('tabpanel').filter({ hasText: /my upcoming appointments/i }))).toBeVisible();
@@ -86,9 +80,10 @@ export class AppointmentsPage {
     }).last();
   }
 
-  private getCurrentDate(): string {
-    const today = new Date();
-    const pad = (value: number) => String(value).padStart(2, '0');
-    return `${today.getFullYear()}-${pad(today.getMonth() + 1)}-${pad(today.getDate())}`;
+  private navigationControl(name: RegExp): Locator {
+    return this.page.getByRole('tab', { name })
+      .or(this.page.getByRole('button', { name }))
+      .or(this.page.getByRole('link', { name }))
+      .first();
   }
 }
